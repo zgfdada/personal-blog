@@ -6,7 +6,7 @@ tags:
 - Home-Assistant
 - Songloft
 - 智能家居
-cover: https://lskypro.700117.xyz:16666/2026/12/20/c469b32d6449b.png
+cover: https://img.700117.xyz/2026/12/20/c469b32d6449b.png
 ---
 # 在 Hermes 中优雅地集成 HA 和本地及在线音乐
 

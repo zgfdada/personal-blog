@@ -7,7 +7,7 @@ tags:
 - 虚拟局域网
 - 子网代理
 publish: true
-cover: https://lskypro.700117.xyz:16666/2026/12/20/4d4b9c155531a.png
+cover: https://img.700117.xyz/2026/12/20/4d4b9c155531a.png
 ---
 ## 介绍
 
