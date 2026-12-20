@@ -45,6 +45,9 @@ def carpool_nav(source, active=False, label="AI 拼车"):
 
 def carpool_body(title, article):
     # Every second-level heading in Obsidian starts one editable card.
+    wrapper = re.fullmatch(r'\s*<div class="markdown-preview-view markdown-rendered">(.*)</div>\s*', article, re.S)
+    if wrapper:
+        article = wrapper[1]
     # Quartz adds per-block wrappers and decorative bullets to Markdown.
     article = re.sub(r'<div class="el-(h[1-3]|p|ul)">(<\1\b.*?</\1>)</div>',r'\2',article,flags=re.S)
     article = article.replace('<span class="list-bullet"></span>', '')
