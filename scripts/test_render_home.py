@@ -1,13 +1,19 @@
+import base64,io,re
+from PIL import Image
 import json, tempfile, unittest, importlib.util
 from pathlib import Path
 spec=importlib.util.spec_from_file_location('home',Path(__file__).with_name('render_home.py'));home=importlib.util.module_from_spec(spec);spec.loader.exec_module(home)
 class HomeTests(unittest.TestCase):
  def test_native_components_and_public_index(self):
   with tempfile.TemporaryDirectory() as tmp:
-   root=Path(tmp);(root/'static').mkdir();theme=root/'theme';theme.mkdir();(theme/'blog-logo.png').write_bytes(b'logo');(theme/'homepage.css').write_text('/* test */')
+   root=Path(tmp);(root/'static').mkdir();theme=root/'theme';theme.mkdir();Image.new('RGBA',(400,400),(0,128,255,128)).save(theme/'blog-logo.png');(theme/'homepage.css').write_text('/* test */')
    source='<html><head></head><body data-slug="index" data-basepath="/personal-blog"><div class="graph"><div data-cfg="{&quot;depth&quot;:1}"></div></div><div class="search"><input/><button>Search</button></div><button class="darkmode">Dark</button></body><script src="native.js"></script></html>'
    (root/'index.html').write_text(source,encoding='utf-8');(root/'static/contentIndex.json').write_text(json.dumps({'notes/wiki/a':{'title':'<unsafe>','tags':['docker-compose'],'date':'2026-01-01'},'notes/wiki/index':{'title':'Folder'},'about':{'title':'About'}}))
    home.main(root,theme);result=(root/'index.html').read_text(encoding='utf-8')
+   logo=re.search(r'class="brand-logo"[^>]+src="data:image/webp;base64,([^"]+)"',result)
+   self.assertNotIn('static/blog-logo.png',result)
+   with Image.open(io.BytesIO(base64.b64decode(logo[1]))) as image:
+    self.assertEqual((image.format,image.size,image.mode),('WEBP',(132,132),'RGBA'))
    self.assertIn('<script src="native.js"></script>',result)
    self.assertIn('&lt;unsafe&gt;',result)
    self.assertNotIn('note-title">Folder',result)
