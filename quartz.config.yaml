@@ -1,0 +1,6 @@
+extends: default
+configuration:
+  pageTitle: 个人技术博客
+  baseUrl: zgfdada.github.io/personal-blog
+  locale: zh-CN
+  publishAssets: referenced
