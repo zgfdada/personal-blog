@@ -1,6 +1,32 @@
 extends: default
 configuration:
-  pageTitle: 个人技术博客
+  pageTitle: 图哥的小匣子
   baseUrl: zgfdada.github.io/personal-blog
   locale: zh-CN
   publishAssets: referenced
+  theme:
+    typography:
+      header: "Noto Sans SC"
+      body: "Noto Sans SC"
+      code: "JetBrains Mono"
+    colors:
+      lightMode:
+        light: "#ffffff"
+        lightgray: "#f1f2f7"
+        gray: "#8b90a3"
+        darkgray: "#53596c"
+        dark: "#202338"
+        secondary: "#6250e8"
+        tertiary: "#8070ed"
+        highlight: "rgba(98,80,232,0.10)"
+        textHighlight: "#ddd5ff88"
+      darkMode:
+        light: "#141622"
+        lightgray: "#242738"
+        gray: "#8e94ad"
+        darkgray: "#c2c6d6"
+        dark: "#eef0fa"
+        secondary: "#ad9cff"
+        tertiary: "#8daaff"
+        highlight: "rgba(173,156,255,0.13)"
+        textHighlight: "#6352ab88"

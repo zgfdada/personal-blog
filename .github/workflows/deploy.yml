@@ -16,10 +16,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: quartz-community/action@3bece8acc3f94316e0f0962d70d22f98125c52bc
+          fetch-depth: 0
+      - id: quartz
+        uses: quartz-community/action@3bece8acc3f94316e0f0962d70d22f98125c52bc
         with:
           quartz-version: 5.5.0
           directory: content
+          upload-pages-artifact: false
+      - name: Compose approved homepage
+        run: python3 scripts/render_home.py "${{ steps.quartz.outputs.output }}" --theme theme
+      - name: Upload site
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: ${{ steps.quartz.outputs.output }}
   deploy:
     needs: build
     runs-on: ubuntu-latest
