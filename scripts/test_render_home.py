@@ -43,6 +43,9 @@ class HomeTests(unittest.TestCase):
    opener.reset_mock()
    self.assertEqual(home.card_image(original,root,str,root),path)
    opener.assert_not_called()
+   with patch.dict('os.environ',{'QUARTZ_WITHDRAW':'true'}):
+    self.assertEqual(home.card_image(original,root,str),original)
+    opener.assert_not_called()
    opener.return_value.open.side_effect=TimeoutError()
    self.assertEqual(home.card_image(original,root,str),original)
  def test_missing_native_component_fails(self):

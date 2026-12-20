@@ -41,6 +41,8 @@ def card_image(candidate,out,url,theme=None):
   if cached and cached.is_file():
    result=cached.read_bytes()
   else:
+   import os
+   if os.environ.get("QUARTZ_WITHDRAW")=="true":return candidate
    request=urllib.request.Request(candidate,headers={'User-Agent':'PersonalBlog-Cover/1.0','Accept':'image/*'})
    with urllib.request.build_opener(NoRedirect).open(request,timeout=15) as response:
     data=response.read(20*1024*1024+1)

@@ -26,6 +26,9 @@ jobs:
       - name: Install homepage metadata parser
         run: python3 -m pip install PyYAML==6.0.3 Pillow==13.0.0
       - name: Compose approved homepage
+        env:
+          QUARTZ_WITHDRAW: >-
+            ${{ startsWith(github.event.head_commit.message, 'docs: [withdraw]') }}
         run: python3 scripts/render_home.py "${{ steps.quartz.outputs.output }}" --theme theme
       - name: Upload site
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
