@@ -54,7 +54,7 @@ def main(output,theme,content="content"):
      cover='<img class="card-cover" src="'+html.escape(candidate,quote=True)+'" alt="" loading="lazy"/>'
   title=re.sub(r' - 我的博客$','',d.get('title',slug))
   tags=''.join('<span>'+html.escape(t)+'</span>' for t in d.get('tags',[])[:3])
-  cards.append('<a class="recent-card internal" href="'+url(slug)+'"><div class="card-cover-frame">'+(cover or '<div class="cover-placeholder">图哥的小匣子</div>')+'</div><div class="card-details"><h3>'+html.escape(title)+'</h3><div class="card-tags">'+tags+'</div></div></a>')
+  cards.append('<a class="recent-card internal" data-no-popover="true" href="'+url(slug)+'"><div class="card-cover-frame">'+(cover or '<div class="cover-placeholder">图哥的小匣子</div>')+'</div><div class="card-details"><h3>'+html.escape(title)+'</h3><div class="card-tags">'+tags+'</div></div></a>')
  recent=''.join(cards) or '<p class="empty-notes">笔记正在整理，欢迎稍后再来。</p>'
  nav=''.join(link(slug,label,'active' if not slug else '') for slug,label in [('', '首页'),('notes/wiki/','文章'),('tags/','标签'),('projects','项目'),('about','关于')])
  # Native components retain their identity and corresponding bundled scripts.

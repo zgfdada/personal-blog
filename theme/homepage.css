@@ -105,3 +105,6 @@ body[data-slug="index"] .recent-card:after { display:none; }
 .recent-card h3 { font-size:16px;line-height:1.55;margin:11px 0 10px; }
 .card-tags { margin-top:0;gap:6px; }
 @media(max-width:520px) { body[data-slug="index"] .recent-card { min-height:0!important; } }
+
+/* Homepage links navigate normally without article hover previews. */
+body[data-slug="index"] .popover { display:none !important; }
