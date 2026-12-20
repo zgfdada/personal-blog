@@ -28,7 +28,7 @@ class Component(HTMLParser):
  def result(self):
   if self.start is None or self.end is None:raise ValueError('Missing Quartz component: '+self.classname)
   return self.source[self.start:self.end]
-def card_image(candidate,out,url):
+def card_image(candidate,out,url,theme=None):
  """Only fetch public Lsky image paths. Keep the original URL on failure."""
  if not re.fullmatch(r'https://img\.700117\.xyz/\d{4}/\d{2}/\d{2}/[\w-]+\.(?:png|jpe?g|webp)',candidate,re.I|re.ASCII):
   return candidate
@@ -37,16 +37,21 @@ def card_image(candidate,out,url):
  class NoRedirect(urllib.request.HTTPRedirectHandler):
   def redirect_request(self,*args):return None
  try:
-  with urllib.request.build_opener(NoRedirect).open(candidate,timeout=15) as response:
-   data=response.read(20*1024*1024+1)
-  if len(data)>20*1024*1024:return candidate
-  with Image.open(io.BytesIO(data),formats=['PNG','JPEG','WEBP']) as image:
-   if image.width*image.height>24000000 or getattr(image,'is_animated',False):return candidate
-   image.thumbnail((800,800),Image.Resampling.LANCZOS)
-   buf=io.BytesIO()
-   ImageOps.exif_transpose(image).save(buf,'WEBP',quality=80,method=5)
-  result=buf.getvalue()
-  if len(result)>=len(data):return candidate
+  cached=theme/'covers'/(hashlib.sha256(candidate.encode()).hexdigest()+'.webp') if theme else None
+  if cached and cached.is_file():
+   result=cached.read_bytes()
+  else:
+   request=urllib.request.Request(candidate,headers={'User-Agent':'PersonalBlog-Cover/1.0','Accept':'image/*'})
+   with urllib.request.build_opener(NoRedirect).open(request,timeout=15) as response:
+    data=response.read(20*1024*1024+1)
+   if len(data)>20*1024*1024:return candidate
+   with Image.open(io.BytesIO(data),formats=['PNG','JPEG','WEBP']) as image:
+    if image.width*image.height>24000000 or getattr(image,'is_animated',False):return candidate
+    image.thumbnail((800,800),Image.Resampling.LANCZOS)
+    buf=io.BytesIO()
+    ImageOps.exif_transpose(image).save(buf,'WEBP',quality=80,method=5)
+   result=buf.getvalue()
+   if len(result)>=len(data):return candidate
   path='static/cover-'+hashlib.sha256(result).hexdigest()[:20]+'.webp'
   (out/path).write_bytes(result)
   return url(path)
@@ -77,7 +82,7 @@ def main(output,theme,content="content"):
    if isinstance(candidate,str) and candidate:
     parsed=urlsplit(candidate)
     if parsed.scheme=='https' and parsed.hostname and not parsed.username and not parsed.password:
-     cover='<img class="card-cover" src="'+html.escape(card_image(candidate,out,url),quote=True)+'" alt="" loading="lazy"/>'
+     cover='<img class="card-cover" src="'+html.escape(card_image(candidate,out,url,theme),quote=True)+'" alt="" loading="lazy"/>'
   title=re.sub(r' - 我的博客$','',d.get('title',slug))
   tags=''.join('<span>'+html.escape(t)+'</span>' for t in d.get('tags',[])[:3])
   cards.append('<a class="recent-card internal" data-no-popover="true" href="'+url(slug)+'"><div class="card-cover-frame">'+(cover or '<div class="cover-placeholder">图哥的小匣子</div>')+'</div><div class="card-details"><h3>'+html.escape(title)+'</h3><div class="card-tags">'+tags+'</div></div></a>')

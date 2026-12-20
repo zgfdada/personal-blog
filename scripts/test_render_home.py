@@ -29,6 +29,12 @@ class HomeTests(unittest.TestCase):
    path=home.card_image(original,root,str)
    with Image.open(root/path) as image:
     self.assertEqual((image.format,image.size),('WEBP',(800,400)))
+   import hashlib
+   (root/'covers').mkdir()
+   (root/'covers'/(hashlib.sha256(original.encode()).hexdigest()+'.webp')).write_bytes((root/path).read_bytes())
+   opener.reset_mock()
+   self.assertEqual(home.card_image(original,root,str,root),path)
+   opener.assert_not_called()
    opener.return_value.open.side_effect=TimeoutError()
    self.assertEqual(home.card_image(original,root,str),original)
  def test_missing_native_component_fails(self):
