@@ -34,6 +34,32 @@ def layout(page, active, body, css='', js=''):
 def frame(main):
     return '<div id="quartz-root" class="page" data-frame="default"><div id="quartz-body">'+main+'<div class="ab-foot">© 2026 图哥的小匣子</div></div></div>'
 
+CARPOOL = 'notes/ai-carpool'
+
+def carpool_nav(source, active=False, label="AI 拼车"):
+    if 'id="sitebar"' not in source or f'href="{url(CARPOOL)}"' in source:
+        return source
+    state = 'active" aria-current="page' if active else ''
+    link = f'<a data-router-ignore class="internal {state}" href="{url(CARPOOL)}">{esc(label)}</a>'
+    return source.replace('>首页</a>', '>首页</a>'+link)
+
+def carpool_body(title, article):
+    # Every second-level heading in Obsidian starts one editable card.
+    # Quartz adds per-block wrappers and decorative bullets to Markdown.
+    article = re.sub(r'<div class="el-(h[1-3]|p|ul)">(<\1\b.*?</\1>)</div>',r'\2',article,flags=re.S)
+    article = article.replace('<span class="list-bullet"></span>', '')
+    article = re.sub(r'^\s*<h1\b[^>]*>.*?</h1>', '', article, count=1, flags=re.S)
+    sections = re.split(r'(?=<h2\b)', article)
+    cards = ''.join(f'<section>{part}</section>' for part in sections[1:])
+    icon = '''<svg class="ride-art" aria-hidden="true" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M5 118h280M27 89h31M8 101h38M48 77h24" opacity=".35" stroke-linecap="round"/>
+    <path d="M70 111V87Q70 79 82 77L105 73 127 48Q134 41 146 41H190Q202 41 209 50L230 73 259 81Q270 84 270 96V111Z" fill="var(--light)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M119 72L140 51H163V72ZM173 51H193L214 72H173Z" fill="currentColor" opacity=".3"/>
+    <circle cx="109" cy="111" r="15" fill="var(--light)" stroke-width="8"/><circle cx="231" cy="111" r="15" fill="var(--light)" stroke-width="8"/>
+    <path d="M79 18Q82 39 103 42Q82 45 79 66Q76 45 55 42Q76 39 79 18M251 11Q253 27 269 29Q253 31 251 47Q249 31 233 29Q249 27 251 11" fill="currentColor"/>
+    </svg>'''
+    return f'<main id="ride"><div class="ride-intro"><div><h1>{esc(title)}</h1>{sections[0]}</div>{icon}</div><div class="ride-grid">{cards}</div></main><div class="ab-foot">© 2026 图哥的小匣子</div>'
+
 def reader(source, d, pos, keys, index):
     article = re.search(r'<article\b[^>]*>(.*?)</article>',source,re.S)[1]
     article = re.sub(r'^\s*<h1\b[^>]*>.*?</h1>', '', article, count=1,flags=re.S)
@@ -79,6 +105,12 @@ def build(out):
         meta = yaml.safe_load(front)
         if meta.get('publish') is not True or meta.get('draft'):
             raise ValueError('Expected public notes only')
+        if key == CARPOOL:
+            page = out/(key+'.html')
+            article = re.search(r'<article\b[^>]*>(.*?)</article>',read(page),re.S)[1]
+            layout(page,CARPOOL,carpool_body(d['title'],article),'carpool','carpool')
+            d['isPage'] = True
+            continue
         if str(meta.get('type','')).lower() in ('project','项目'):
             pid = hashlib.sha256(d['filePath'][6:].encode()).hexdigest()[:16]
             markdown = re.sub(r'\]\((?:\.\./)+assets/','](https://zgfdada.github.io/personal-blog/notes/assets/',body)
@@ -96,7 +128,7 @@ def build(out):
         d['summary'] = str(meta.get('description') or d.get('content',''))[:75]
     keys.sort(key=lambda k:(idx[k].get('date') or '', k),reverse=True)
     (static/'project-index.json').write_text(json.dumps(projects,ensure_ascii=False),encoding='utf8')
-    index_path.write_text(json.dumps({k:v for k,v in idx.items() if not v.get('isProject')}),encoding='utf8')
+    index_path.write_text(json.dumps({k:v for k,v in idx.items() if not v.get('isProject') and not v.get('isPage')}),encoding='utf8')
     render_home.main(out,'theme')
     home = out/'index.html'
     main = re.search(r'<main .*?</main>',read(home),re.S)[0]
@@ -126,7 +158,9 @@ def build(out):
             a = re.sub(r'<footer\b.*?</footer>', '<footer>© 2026 图哥的小匣子</footer>',a,flags=re.S)
             a = re.sub(r'(<body\b[^>]*>)', lambda m:m[1]+header('tags/'),a,count=1)
             a = a.replace('</head>',f'<link rel="stylesheet" href="{BASE}static/fixed-header.css"><script defer src="{BASE}static/fixed-header.js"></script></head>')
-            page.write_text(a,encoding='utf8')
+        if CARPOOL in idx:
+            a = carpool_nav(a, page == out/(CARPOOL+'.html'),idx[CARPOOL]['title'])
+        page.write_text(a,encoding='utf8')
     print('Articles:',len(keys),'Projects:',len(projects))
 
 if __name__ == '__main__':

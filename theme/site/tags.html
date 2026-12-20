@@ -14,7 +14,7 @@ async function start(){
  if(!res.ok)throw Error('index');
  const index=await res.json();
  if(!host.isConnected)return;
- const docs=Object.entries(index).filter(([k])=>k.startsWith('notes/')&&!k.endsWith('/index')&&!index[k].isProject).map(([slug,d])=>({slug,title:d.title||slug,tags:d.tags||[],date:d.date||'',content:d.content||''})).sort((a,b)=>b.date.localeCompare(a.date));
+ const docs=Object.entries(index).filter(([k])=>k.startsWith('notes/')&&!k.endsWith('/index')&&!index[k].isProject&&!index[k].isPage).map(([slug,d])=>({slug,title:d.title||slug,tags:d.tags||[],date:d.date||'',content:d.content||''})).sort((a,b)=>b.date.localeCompare(a.date));
  const tags=[...new Set(docs.flatMap(d=>d.tags))].sort((a,b)=>a.localeCompare(b,'zh'));
  const input=el('q'), net=el('net');
  let tag='',article='';
