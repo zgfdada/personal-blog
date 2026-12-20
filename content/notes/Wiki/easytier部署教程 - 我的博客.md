@@ -1,4 +1,5 @@
 ---
+cover: "https://lskypro.700117.xyz:16666/2026/12/20/4d4b9c155531a.png"
 title: easytier部署教程 - 我的博客
 description: 瞎折腾
 tags:

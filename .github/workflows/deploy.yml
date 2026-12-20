@@ -23,6 +23,8 @@ jobs:
           quartz-version: 5.5.0
           directory: content
           upload-pages-artifact: false
+      - name: Install homepage metadata parser
+        run: python3 -m pip install PyYAML==6.0.3
       - name: Compose approved homepage
         run: python3 scripts/render_home.py "${{ steps.quartz.outputs.output }}" --theme theme
       - name: Upload site
