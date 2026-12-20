@@ -70,22 +70,22 @@ services:
 ### 配置组网服务
 
 1. 登录并修改密码，记得把api最后的/删掉，忘记删了  
-	> 配图待确认，暂未公开。
-	> 配图待确认，暂未公开。
+	![image.png](../assets/3a33b98fecdb6472ac64f42f7dd1a152bb33ddf3d3fa3b6564dc50d9fd4fe948.png)
+	![lhrmo.jpg](../assets/e89f25e21cb5e6e47ef14b594b99c21925724357a730c14956c27e0a9ddaee86.jpg)
 2. 配置组网信息
-	> 配图待确认，暂未公开。
+	![y38nf.jpg](../assets/f3bec6ea53bd60ef9451df0f20bdcd05e94549472c286c7d593fac9d64702645.jpg)
 
 ### 创建虚拟网(点对网 - 不开启子网代理)
 
-> 配图待确认，暂未公开。
+![ow62v.jpg](../assets/1d187ee6f7f1dd0238d808abe00402978ee753b7fa30ec0e4d4984a0b8754521.jpg)
 
 配置完这个就ok了，点击运行网络，虚拟局域网创建完成，等待其他设备加入局域网即可
 
 ### 创建虚拟网(网对网 - 开启子网代理)
 
-> 配图待确认，暂未公开。
+![rcaih.jpg](../assets/1d187ee6f7f1dd0238d808abe00402978ee753b7fa30ec0e4d4984a0b8754521.jpg)
 
-> 配图待确认，暂未公开。
+![bcmhs.jpg](../assets/44c50e2d3f745c49a0cdc314cc1767348179730cde06c415cf2f4d46159cf913.jpg)
 
 配置完这个就ok了，点击运行网络，虚拟局域网(子网代理)创建完成，等待其他设备加入局域网即可，局域网内的所以设备及所有服务都可以访问了
 
@@ -95,10 +95,10 @@ services:
 
 1. 安装 [easytier-gui\_2.5.0\_x64-setup.exe](https://origin-private-sssz.700117.xyz:16671/share/api/attachments/qNUABshWZhHH/download)
 2. 加入虚拟网
-	> 配图待确认，暂未公开。
+	![7a7ic.png](../assets/b190ed0da5e1c4106ea7e91db809a0f44d08017bdc26387d69a3806a0d5a372b.png)
 	创建网络，填写网络名称、密码及服务器（最开始创建的那个），点击运行网络即可。
 3. 效果展示
-	> 配图待确认，暂未公开。
+	![z0sip.jpg](../assets/34a2260dee67a2443a6085d760fe866c528ace370293529308db61a45e6ff3ab.jpg)
 	说明一下当前网络拓扑：fnos设备在局域网内的ip为192.168.31.220，然后还开了192.168.31.0/24的子网代理，故出来可以访问220也可以访问1，若未开子网代理仅可以访问220。
 	确认可以ping通后，可以使用局域网服务地址访问服务
-	> 配图待确认，暂未公开。
+	![1qbn8.jpg](../assets/291c86aacd5283e8780ff80c9c1925d79ee8a514b8f22a4039fac687cb00e7c4.jpg)
