@@ -29,7 +29,7 @@ jobs:
         env:
           QUARTZ_WITHDRAW: >-
             ${{ startsWith(github.event.head_commit.message, 'docs: [withdraw]') }}
-        run: python3 scripts/render_home.py "${{ steps.quartz.outputs.output }}" --theme theme
+        run: python3 scripts/render_site.py "${{ steps.quartz.outputs.output }}"
       - name: Upload site
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
         with:

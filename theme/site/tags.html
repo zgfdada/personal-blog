@@ -1,0 +1,70 @@
+<div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><main class="center" id="tagdesk">
+<div class="td-top"><h1>标签索引</h1><span id="td-count"></span></div>
+<label class="td-find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="td-q" type="search" autocomplete="off" placeholder="搜索标签、文章标题或正文…" aria-label="搜索标签、文章标题或正文"></label>
+<div id="td-pills" aria-label="标签筛选"></div>
+<div class="td-grid"><section><div class="td-top"><h2 id="td-heading">全部文章</h2><span id="td-total" aria-live="polite"></span></div><div id="td-list">正在读取文章…</div></section>
+<section class="td-map"><div class="td-top"><h2>关系图谱</h2><button id="td-reset">重置</button></div><div id="td-net" aria-label="文章与标签关系图"></div><div class="td-key"><span>文章</span><span>标签</span>点击节点筛选文章</div></section></div></main><footer><p>© 2026 图哥的小匣子</p></footer></div></div><script>(()=>{
+const el=id=>document.getElementById('td-'+id);
+async function start(){
+ const host=document.getElementById('tagdesk');
+ if(!host||host.dataset.ready)return;
+ host.dataset.ready='true';
+ const base=document.body.dataset.basepath+'/';
+ const res=await fetch(base+'static/contentIndex.json',{cache:'no-store'});
+ if(!res.ok)throw Error('index');
+ const index=await res.json();
+ if(!host.isConnected)return;
+ const docs=Object.entries(index).filter(([k])=>k.startsWith('notes/')&&!k.endsWith('/index')&&!index[k].isProject).map(([slug,d])=>({slug,title:d.title||slug,tags:d.tags||[],date:d.date||'',content:d.content||''})).sort((a,b)=>b.date.localeCompare(a.date));
+ const tags=[...new Set(docs.flatMap(d=>d.tags))].sort((a,b)=>a.localeCompare(b,'zh'));
+ const input=el('q'), net=el('net');
+ let tag='',article='';
+ function add(parent,type,text,cls=''){let c=document.createElement(type);c.className=cls;c.textContent=text;parent.append(c);return c}
+ function button(parent,text,active,click,cls=''){let b=add(parent,'button',text,cls);b.type='button';b.setAttribute('aria-pressed',String(active));b.onclick=click;return b}
+ function select(t='',a=''){input.value='';tag=t;article=a;render()}
+ function pick(t){select(tag===t?'':t)}
+ function render(){
+ const q=input.value.trim().toLowerCase().replace(/^#/,'');
+ const rows=docs.filter(d=>(!article||d.slug===article)&&(!tag||d.tags.includes(tag))&&(!q||[d.title,...d.tags,d.content].some(x=>x.toLowerCase().includes(q))));
+ el('count').textContent=tags.length+' 个标签 · '+docs.length+' 篇文章';
+ el('heading').textContent=tag?'#'+tag:q?'搜索结果':article?'选中文章':'全部文章';
+ el('total').textContent=rows.length+' 篇';
+ const pills=el('pills'),list=el('list');pills.replaceChildren();list.replaceChildren();net.replaceChildren();
+ button(pills,'全部',!q&&!tag&&!article,()=>select());
+ for(const t of tags)button(pills,'#'+t,tag===t,()=>pick(t));
+ for(const d of rows){
+ const card=add(list,'div','','td-item');
+ if(d.date)add(card,'time',d.date.slice(0,10).replace(/-/g,'.'));
+ const a=add(card,'a',d.title);a.href=base+d.slug.split('/').map(encodeURIComponent).join('/');a.setAttribute('data-router-ignore','');
+ const chips=add(card,'div','','td-chips');
+ d.tags.forEach(t=>button(chips,'#'+t,t===tag,()=>pick(t)));
+ }
+ if(!rows.length){add(list,'p','没有找到匹配文章，试试其他关键词。');button(list,'显示全部',false,()=>select())}
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');net.append(svg);
+ const height=Math.max(326,Math.max(docs.length,tags.length)*54);
+ net.style.setProperty('--network-size',height+'px');
+ const pos=(x,y)=>[x+'%',y+'%'];
+ const tp=tags.map((t,i)=>docs.length===1&&tags.length<=5?(tags.length===4?[[25,19],[75,19],[75,81],[25,81]].map(([x,y])=>pos(x,y))[i]:pos(50+27*Math.sin(i*Math.PI*2/tags.length),50-34*Math.cos(i*Math.PI*2/tags.length))):pos(76,(i+.5)*100/tags.length));
+ const dp=docs.map((d,i)=>pos(docs.length===1&&tags.length<=5?50:24,(i+.5)*100/docs.length));
+ const active=new Set(rows.flatMap(d=>d.tags));
+ function node(xy,label,on,fn,muted,cls,title){
+ const b=button(net,label,on,fn,cls);b.title=title;b.setAttribute('aria-label',title);
+ b.style.left=xy[0];b.style.top=xy[1];if(muted)b.classList.add('td-muted')
+ }
+ docs.forEach((d,i)=>{
+ for(const t of d.tags){
+ const j=tags.indexOf(t),l=document.createElementNS(ns,'line');
+ [dp[i],tp[j]].forEach(([x,y],k)=>{l.setAttribute('x'+(k+1),x);l.setAttribute('y'+(k+1),y)});
+ if(!rows.includes(d)||tag&&t!==tag)l.style.opacity='.16';
+ svg.append(l);
+ }
+ const title=d.title.replace(/ - 我的博客$/,'');
+ node(dp[i],title,article===d.slug,()=>select('',article===d.slug?'':d.slug),!rows.includes(d),'td-article',d.title)
+ });
+ tags.forEach((t,i)=>node(tp[i],t,tag===t,()=>pick(t),!active.has(t)||!!tag&&tag!==t,'','#'+t));
+ }
+ input.oninput=()=>{tag='';article='';render()};
+ el('reset').onclick=()=>select();render();
+}
+function boot(){start().catch(()=>{if(el('list'))el('list').textContent='文章索引加载失败，请刷新重试。'})}
+document.addEventListener('nav',boot);boot();
+})();</script>

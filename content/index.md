@@ -7,4 +7,4 @@ description: 分享智能家居、NAS 自托管与网络实践，让每一次探
 
 分享智能家居、NAS 自托管与网络实践，让每一次探索都有迹可循。
 
-[阅读文章](notes/Wiki/) · [浏览标签](tags/) · [项目](projects) · [关于](about)
+[阅读文章](notes/Wiki/) · [浏览标签](tags/) · [项目](projects)
