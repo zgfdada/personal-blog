@@ -24,7 +24,7 @@ jobs:
           directory: content
           upload-pages-artifact: false
       - name: Install homepage metadata parser
-        run: python3 -m pip install PyYAML==6.0.3
+        run: python3 -m pip install PyYAML==6.0.3 Pillow==13.0.0
       - name: Compose approved homepage
         run: python3 scripts/render_home.py "${{ steps.quartz.outputs.output }}" --theme theme
       - name: Upload site
