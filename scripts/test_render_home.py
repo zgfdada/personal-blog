@@ -12,6 +12,8 @@ class HomeTests(unittest.TestCase):
    home.main(root,theme);result=(root/'index.html').read_text(encoding='utf-8')
    logo=re.search(r'class="brand-logo"[^>]+src="data:image/webp;base64,([^"]+)"',result)
    self.assertNotIn('static/blog-logo.png',result)
+   self.assertIn('<span>Built with Quartz</span></footer>',result)
+   self.assertNotIn('github.com/zgfdada/personal-blog',result)
    with Image.open(io.BytesIO(base64.b64decode(logo[1]))) as image:
     self.assertEqual((image.format,image.size,image.mode),('WEBP',(132,132),'RGBA'))
    self.assertIn('<script src="native.js"></script>',result)
