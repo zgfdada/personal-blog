@@ -1,10 +1,12 @@
 ---
-title: AI 拼车
+title: 服务拼车
 publish: true
 ---
 想参加拼车？联系我时请备注服务名称和使用周期。
 
 [微信联系图哥](https://zgfdada.github.io/personal-blog/service-media/wechat.jpg)　QQ 群 **1080040413**
+
+有其他服务需要拼车，或想发布自己的拼车信息？欢迎联系我，由我手动上架，在这里展示和交流。
 
 ## GPT Pro200 | 4 人车
 

@@ -36,7 +36,7 @@ def frame(main):
 
 CARPOOL = 'notes/ai-carpool'
 
-def carpool_nav(source, active=False, label="AI 拼车"):
+def carpool_nav(source, active=False, label="服务拼车"):
     if 'id="sitebar"' not in source or f'href="{url(CARPOOL)}"' in source:
         return source
     state = 'active" aria-current="page' if active else ''
