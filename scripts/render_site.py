@@ -86,6 +86,17 @@ def reader(source, d, pos, keys, index):
     <nav aria-label="文章翻页">{previous}{following}</nav><a data-router-ignore class="tip-index" href="{BASE}notes/wiki/">返回全部文章</a></footer>
     </div>{template('rail')}<dialog id="viewer" aria-label="放大图片"></dialog></main>'''
 
+def display_title(meta, fallback):
+    aliases = meta.get('aliases', [])
+    if isinstance(aliases, str):
+        aliases = [aliases]
+    if isinstance(aliases, list):
+        for alias in aliases:
+            if isinstance(alias, str) and alias.strip():
+                return alias.strip()
+    return fallback
+
+
 def build(out):
     static = out/'static'
     for f in THEME.iterdir():
@@ -122,13 +133,13 @@ def build(out):
             target = BASE+'projects#project='+pid
             (out/(key+'.html')).write_text(f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={target}"><a href="{target}">查看项目</a>',encoding='utf8')
             continue
+        d['title'] = display_title(meta, d['title'])
         keys.append(key)
         cover = meta.get('cover','')
         d['art'] = ''
         if isinstance(cover,str) and cover.startswith('https://'):
             src = render_home.card_image(cover,out,url,Path('theme'))
             d['art'] = f'<img class="ab-art" src="{esc(src)}" alt="">'
-        d['summary'] = str(meta.get('description') or d.get('content',''))[:75]
     keys.sort(key=lambda k:(idx[k].get('date') or '', k),reverse=True)
     (static/'project-index.json').write_text(json.dumps(projects,ensure_ascii=False),encoding='utf8')
     index_path.write_text(json.dumps({k:v for k,v in idx.items() if not v.get('isProject') and not v.get('isPage')}),encoding='utf8')
@@ -142,9 +153,12 @@ def build(out):
         d = idx[key]
         page = out/(key+'.html')
         layout(page,'notes/wiki/',frame(reader(read(page),d,pos,keys,idx)),'article-cards reader','reader')
+        page_html = re.sub(r'<title>.*?</title>', lambda _: '<title>'+esc(d['title'])+'</title>', read(page), count=1, flags=re.S)
+        page_html = re.sub(r'(<meta\b[^>]*(?:property|name)="(?:og:title|twitter:title)"[^>]*content=")[^"]*(")', lambda m:m[1]+esc(d['title'],quote=True)+m[2], page_html)
+        page.write_text(page_html,encoding='utf8')
         tags = ''.join('<span>'+esc(tag)+'</span>' for tag in d.get('tags',[])[:3])
         date = esc((d.get('date') or '')[:10])
-        cards.append(f'''<a class="ab-card" data-router-ignore href="{url(key)}">{d.pop('art')}<div class="ab-copy"><h2>{esc(d['title'])}</h2><p>{esc(d.pop('summary'))}</p><div class="ab-tags">{tags}</div><div class="ab-meta"><img src="{BASE}static/blog-logo.png" alt="">图哥<time datetime="{date}">{date.replace('-','.')}</time></div></div></a>''')
+        cards.append(f'''<a class="ab-card" data-router-ignore href="{url(key)}">{d.pop('art')}<div class="ab-copy"><h2>{esc(d['title'])}</h2><div class="ab-tags">{tags}</div><div class="ab-meta"><img src="{BASE}static/blog-logo.png" alt="">图哥<time datetime="{date}">{date.replace('-','.')}</time></div></div></a>''')
     listing = template('list').replace('1 篇',str(len(keys))+' 篇')+'<div class="ab-cards">'+(''.join(cards) or '<p>暂无公开文章</p>')+'</div><nav class="ab-pager" aria-label="文章分页"></nav></section>'+template('rail')+'</main>'
     for folder in ('notes','notes/wiki'):
         page = out/folder/'index.html'
