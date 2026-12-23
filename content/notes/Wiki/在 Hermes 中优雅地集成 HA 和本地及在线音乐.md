@@ -8,7 +8,7 @@ tags:
 - 智能家居
 cover: https://img.700117.xyz/2026/12/20/c469b32d6449b.png
 aliases:
-- Hermes 集成 Home Assistant 与本地优先音乐点播实践
+- 家居控制、点歌不用来回切：用 Hermes 串起 HA 与本地优先、在线兜底的音乐链路
 ---
 # 在 Hermes 中优雅地集成 HA 和本地及在线音乐
 
